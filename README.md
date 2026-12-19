@@ -200,9 +200,9 @@ Open **http://localhost:5173** in your browser.
 cd server
 npm test
 ```
-Verified `10/10` unit tests passing in `server/tests/`:
-- `validateAppointment.test.js`: missing fields, invalid `doctorId`/`hospitalId` ObjectIds, past `startTime`, `endTime <= startTime`, and normalized valid payload.
-- `errorHandlerAndNotifications.test.js`: MongoDB duplicate key (`11000` -> `409 Conflict`), `CastError` (`400 Bad Request`), `+91` phone normalization, and appointment confirmation message formatting.
+Verified `14/14` unit tests passing in `server/tests/`:
+- `validateAppointment.test.js` (`10` tests): missing fields, invalid `doctorId`/`hospitalId` ObjectIds, invalid ISO `startTime`/`endTime` strings, whitespace-only `patientName`/`patientPhone`, past `startTime`, `endTime <= startTime`, and normalized valid payload.
+- `errorHandlerAndNotifications.test.js` (`4` tests): MongoDB duplicate key (`11000` -> `409 Conflict`), `CastError` (`400 Bad Request`), `+91` phone normalization, and appointment confirmation message formatting.
 
 ### 2. Concurrency Stress Test (`Promise.all`)
 With the backend running on port `5000`, run:
@@ -234,29 +234,38 @@ npm run build
 
 ## Screenshots / Demonstration
 
-> Add screenshots of your running application in `docs/` before final submission:
-> - `docs/01-home-doctors.png` — Doctor directory with Hospital, Specialty, and Name filters
-> - `docs/02-slot-grid-modal.png` — 30-minute Morning/Afternoon/Evening slot grid & booking modal
-> - `docs/03-confirmation-whatsapp.png` — Confirmation banner with SMS/WhatsApp summary & quick-send buttons
-> - `docs/04-my-appointments.png` — Patient appointments list & cancellation workflow
+### 1. Multi-Hospital Doctor Directory & Filtering
+![Home - Find Doctors](docs/Screenshot%202026-12-19%20221552.png)
+
+### 2. Live 30-Minute Morning / Afternoon / Evening Slot Grid
+![Book Appointment - 30-Minute Slot Grid](docs/Screenshot%202026-12-19%20221726.png)
+
+### 3. Booking Confirmation with SMS & WhatsApp Alerts
+![Booking Confirmation and WhatsApp/SMS Alerts](docs/Screenshot%202026-12-19%20221815.png)
+
+### 4. Patient Portal — My Appointments & Cancellation
+![My Appointments](docs/Screenshot%202026-12-19%20221858.png)
 
 ---
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-> Document **3–5 specific tasks** you performed using the **Code0 VS Code Extension** (`frigga.code0`) here, noting how Code0 helped, what you independently verified, and the final outcome:
+The **CodeZero (`frigga.code0`)** VS Code extension (connected via OpenRouter) was used during development and verification across the following **3 tasks**:
 
-1. **Task 1 — [Title, e.g., Concurrency & Partial Index Review]:**
-   - **How Code0 helped:** *(Describe the prompt you ran in Code0 and the explanation/suggestions it gave.)*
-   - **What I independently verified:** *(e.g., Ran `npm run test:concurrency` and observed `[201, 409, 409, 409, 409]`.)*
-   - **Outcome:** *(Final takeaway/change.)*
+1. **Task 1 — Concurrency & Partial Compound Unique Index Verification**
+   - **What I asked Code0:** Reviewed `server/models/Appointment.js`, `server/controllers/appointmentController.js`, and `server/middleware/errorHandler.js` to explain how the overlap query and partial compound unique index block double-bookings, confirm whether doctor names affect uniqueness, and verify re-booking behavior after cancellation.
+   - **How Code0 helped:** Clarified that uniqueness is keyed on `doctorId` (ObjectId) + `startTime` rather than doctor name, and explained how `partialFilterExpression: { status: 'confirmed' }` isolates concurrent active slots while automatically excluding `cancelled` documents so cancelled slots can be re-booked.
+   - **What I independently verified:** Ran `npm run test:concurrency` against the running backend and confirmed `[201, 409, 409, 409, 409]`, plus booked and cancelled slots directly in the browser UI.
+   - **Final outcome:** Validated both anti-double-booking layers and confirmed cancelled slots return to `Available` immediately.
 
-2. **Task 2 — [Title, e.g., Middleware Validation Unit Tests]:**
-   - **How Code0 helped:** *(Describe how you used Code0 on `validateAppointment.js`.)*
-   - **What I independently verified:** *(Ran `npm test` and verified all 10 unit tests pass.)*
-   - **Outcome:** *(Final result.)*
+2. **Task 2 — Expanding Middleware Validation Unit Tests (`validateAppointment.test.js`)**
+   - **What I asked Code0:** Reviewed `server/tests/validateAppointment.test.js` and added unit tests covering invalid ISO date strings (`startTime`, `endTime`) and whitespace-only `patientName` / `patientPhone` inputs.
+   - **How Code0 helped:** Added 4 new `node:test` cases; during test execution, Code0 spotted that whitespace-only strings pass the initial truthiness check and fail the explicit `.trim()` validation (`"must be a non-empty string"`), and updated the regex assertions to match the middleware's exact messages.
+   - **What I independently verified:** Read `server/middleware/validateAppointment.js` line-by-line and re-ran `npm test` in `server/`, verifying all `14/14` unit tests pass.
+   - **Final outcome:** Increased `validateAppointment` edge-case coverage from 6 to 10 passing unit tests (`14` total server tests).
 
-3. **Task 3 — [Title, e.g., UI / Edge-Case Review]:**
-   - **How Code0 helped:** *(Describe the Code0 task and review.)*
-   - **What I independently verified:** *(Tested in browser / verified `npm run build`.)*
-   - **Outcome:** *(Final result.)*
+3. **Task 3 — Adding Two-Step Cancel Confirmation in `MyAppointments.jsx`**
+   - **What I asked Code0:** Updated `client/src/pages/MyAppointments.jsx` to require an inline confirmation step (`Confirm Cancel` / `Keep`) before calling `cancelAppointment` so patients cannot cancel a booked slot on a single accidental click.
+   - **How Code0 helped:** Replaced the immediate cancel action with `Confirm Cancel` and `Keep` buttons styled in the clinical rose/emerald theme.
+   - **What I independently verified:** Inspected the diff in `MyAppointments.jsx` and noticed the initial edit rendered `Confirm Cancel` and `Keep` permanently without a state toggle (`confirmingId`). Added `confirmingId` state so `Cancel Appointment` reveals `Confirm Cancel` / `Keep`, verified `"Keep"` dismisses without an API call, and verified `npm run build` in `client/` passes cleanly.
+   - **Final outcome:** Safe, deliberate two-step cancellation flow with zero accidental single-click cancellations.

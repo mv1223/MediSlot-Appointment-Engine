@@ -168,3 +168,105 @@ test('calls next() and attaches normalized validatedAppointment on valid input',
   assert.ok(req.validatedAppointment.startTime instanceof Date);
   assert.ok(req.validatedAppointment.endTime instanceof Date);
 });
+
+test('rejects invalid ISO date string for startTime with 400', () => {
+  const futureEnd = new Date(Date.now() + 90 * 60 * 1000).toISOString();
+
+  const req = {
+    body: {
+      doctorId: VALID_DOCTOR_ID,
+      hospitalId: VALID_HOSPITAL_ID,
+      patientName: 'Aarav',
+      patientPhone: '9876543210',
+      startTime: 'not-a-valid-date',
+      endTime: futureEnd,
+    },
+  };
+  const res = createMockResponse();
+  let nextCalled = false;
+
+  validateAppointment(req, res, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body.message, /must be valid ISO date strings/);
+});
+
+test('rejects invalid ISO date string for endTime with 400', () => {
+  const futureStart = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+
+  const req = {
+    body: {
+      doctorId: VALID_DOCTOR_ID,
+      hospitalId: VALID_HOSPITAL_ID,
+      patientName: 'Aarav',
+      patientPhone: '9876543210',
+      startTime: futureStart,
+      endTime: 'invalid-end-date',
+    },
+  };
+  const res = createMockResponse();
+  let nextCalled = false;
+
+  validateAppointment(req, res, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body.message, /must be valid ISO date strings/);
+});
+
+test('rejects whitespace-only patientName with 400', () => {
+  const futureStart = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const futureEnd = new Date(Date.now() + 90 * 60 * 1000).toISOString();
+
+  const req = {
+    body: {
+      doctorId: VALID_DOCTOR_ID,
+      hospitalId: VALID_HOSPITAL_ID,
+      patientName: '   ',
+      patientPhone: '9876543210',
+      startTime: futureStart,
+      endTime: futureEnd,
+    },
+  };
+  const res = createMockResponse();
+  let nextCalled = false;
+
+  validateAppointment(req, res, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body.message, /must be a non-empty string/);
+});
+
+test('rejects whitespace-only patientPhone with 400', () => {
+  const futureStart = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const futureEnd = new Date(Date.now() + 90 * 60 * 1000).toISOString();
+
+  const req = {
+    body: {
+      doctorId: VALID_DOCTOR_ID,
+      hospitalId: VALID_HOSPITAL_ID,
+      patientName: 'Aarav',
+      patientPhone: '   ',
+      startTime: futureStart,
+      endTime: futureEnd,
+    },
+  };
+  const res = createMockResponse();
+  let nextCalled = false;
+
+  validateAppointment(req, res, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body.message, /must be a non-empty string/);
+});

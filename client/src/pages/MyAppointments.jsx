@@ -40,6 +40,7 @@ export default function MyAppointments() {
   const [searchedPhone, setSearchedPhone] = useState(initialPhone);
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [confirmingId, setConfirmingId] = useState('');
   const [cancellingId, setCancellingId] = useState('');
   const [error, setError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
@@ -94,6 +95,7 @@ export default function MyAppointments() {
       setError(err.message || 'Failed to cancel appointment.');
     } finally {
       setCancellingId('');
+      setConfirmingId('');
     }
   };
 
@@ -246,24 +248,45 @@ export default function MyAppointments() {
                   )}
 
                   {isConfirmed && (
-                    <button
-                      type="button"
-                      onClick={() => handleCancel(appt._id)}
-                      disabled={cancellingId === appt._id}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-60"
-                    >
-                      {cancellingId === appt._id ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Cancelling...
-                        </>
-                      ) : (
-                        <>
-                          <XCircle className="h-3.5 w-3.5" />
-                          Cancel Appointment
-                        </>
-                      )}
-                    </button>
+                    confirmingId === appt._id ? (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleCancel(appt._id)}
+                          disabled={cancellingId === appt._id}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
+                        >
+                          {cancellingId === appt._id ? (
+                            <>
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              Cancelling...
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="h-3.5 w-3.5" />
+                              Confirm Cancel
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingId('')}
+                          disabled={cancellingId === appt._id}
+                          className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+                        >
+                          Keep
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingId(appt._id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
+                      >
+                        <XCircle className="h-3.5 w-3.5" />
+                        Cancel Appointment
+                      </button>
+                    )
                   )}
                 </div>
               </div>
