@@ -100,9 +100,12 @@ export default function MyAppointments() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">My Appointments</h1>
+        <span className="inline-block rounded-md bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#0066CC]">
+          Patient Portal
+        </span>
+        <h1 className="mt-2 font-display text-2xl font-bold text-[#0B2545]">My Appointments</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Search by patient phone number to view consultation details or cancel a confirmed slot.
+          Enter your registered mobile number to view upcoming consultations or cancel a confirmed slot.
         </p>
 
         <form onSubmit={handleSearchSubmit} className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -112,14 +115,14 @@ export default function MyAppointments() {
               type="tel"
               value={phoneInput}
               onChange={(e) => setPhoneInput(e.target.value)}
-              placeholder="Enter patient phone number (e.g. 9876543210)"
-              className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              placeholder="Enter patient mobile number (e.g. 9876543210)"
+              className="w-full rounded-xl border border-slate-300 bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0066CC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0066CC]/20"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0066CC] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0052A3] focus:outline-none focus:ring-2 focus:ring-[#0066CC] focus:ring-offset-2 disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -135,7 +138,7 @@ export default function MyAppointments() {
 
       {statusMessage && (
         <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
           <span>{statusMessage}</span>
         </div>
       )}
@@ -149,7 +152,7 @@ export default function MyAppointments() {
 
       {!loading && searchedPhone && appointments.length === 0 && !error && (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
-          <p className="text-sm font-medium text-slate-700">
+          <p className="text-sm font-semibold text-[#0F172A]">
             No appointments found for <span className="font-bold">{searchedPhone}</span>.
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -172,37 +175,37 @@ export default function MyAppointments() {
             return (
               <div
                 key={appt._id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center"
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         isConfirmed
-                          ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                          ? 'border border-emerald-200 bg-emerald-50 text-[#059669]'
                           : 'border border-slate-200 bg-slate-100 text-slate-600'
                       }`}
                     >
                       {isConfirmed ? 'Confirmed' : 'Cancelled'}
                     </span>
                     {doctor.specialization && (
-                      <span className="rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-xs font-medium text-teal-700">
+                      <span className="rounded-md border border-blue-200 bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-semibold text-[#0066CC]">
                         {doctor.specialization}
                       </span>
                     )}
                     <span className="text-xs text-slate-500">
-                      Patient: <span className="font-semibold text-slate-700">{appt.patientName}</span>
+                      Patient: <span className="font-semibold text-[#0B2545]">{appt.patientName}</span>
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="font-display text-lg font-bold text-[#0B2545]">
                     {doctor.name || 'Specialist Doctor'}
                   </h3>
 
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-600">
                     {hospital.name && (
-                      <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                        <Building2 className="h-4 w-4 text-teal-600" />
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B2545]">
+                        <Building2 className="h-4 w-4 text-[#0066CC]" />
                         {hospital.name}
                       </span>
                     )}
@@ -216,25 +219,27 @@ export default function MyAppointments() {
                       <Calendar className="h-4 w-4 text-slate-400" />
                       {dateStr}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-                      <Clock className="h-4 w-4 text-slate-400" />
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">
+                      <Clock className="h-4 w-4 text-[#0066CC]" />
                       {timeRange}
                     </span>
                   </div>
 
                   {appt.reason && (
-                    <div className="flex items-start gap-1.5 text-xs text-slate-500 pt-0.5">
+                    <div className="flex items-start gap-1.5 pt-0.5 text-xs text-slate-500">
                       <FileText className="h-3.5 w-3.5 shrink-0 mt-0.5 text-slate-400" />
                       <span>Reason: {appt.reason}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3 sm:border-t-0 sm:pt-0 shrink-0">
+                <div className="flex shrink-0 items-center justify-between gap-4 border-t border-slate-100 pt-3 sm:border-t-0 sm:pt-0">
                   {doctor.consultationFee !== undefined && (
                     <div className="text-left sm:text-right">
-                      <div className="text-xs text-slate-500">Fee</div>
-                      <div className="text-lg font-bold text-slate-900">
+                      <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                        Fee
+                      </div>
+                      <div className="font-display text-lg font-extrabold text-[#0B2545]">
                         ₹{doctor.consultationFee}
                       </div>
                     </div>

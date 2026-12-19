@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const { sendAppointmentNotifications } = require('../services/notificationService');
 
 /**
  * GET /api/appointments?doctorId=<id>&date=YYYY-MM-DD
@@ -103,7 +104,21 @@ const createAppointment = async (req, res, next) => {
       status: 'confirmed',
     });
 
-    return res.status(201).json(appointment);
+    await appointment.populate('doctorId', 'name specialization consultationFee');
+    await appointment.populate('hospitalId', 'name location contactNumber');
+
+    // Dispatch SMS & WhatsApp notifications (never fail a confirmed booking if delivery fails)
+    let notifications = null;
+    try {
+      notifications = await sendAppointmentNotifications(appointment);
+    } catch (notifyErr) {
+      console.error('Notification dispatch error:', notifyErr.message);
+    }
+
+    return res.status(201).json({
+      ...appointment.toObject(),
+      notifications,
+    });
   } catch (err) {
     return next(err);
   }

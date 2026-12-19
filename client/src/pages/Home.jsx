@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   Building2,
+  CalendarClock,
   Loader2,
   RefreshCw,
   Search,
   ShieldCheck,
+  Users,
 } from 'lucide-react';
 import { fetchDoctors, fetchHospitals } from '../api/api';
 import DoctorCard from '../components/DoctorCard';
@@ -78,19 +80,39 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl bg-gradient-to-br from-teal-700 via-teal-600 to-cyan-700 px-6 py-10 text-white shadow-lg sm:px-10">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide backdrop-blur">
-            <ShieldCheck className="h-4 w-4" />
-            Verified Specialists • Strict Zero-Double-Booking Protection
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#133B5C] to-[#0052A3] px-6 py-10 text-white shadow-lg sm:px-10 sm:py-12">
+        <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-sky-100 backdrop-blur">
+              <ShieldCheck className="h-4 w-4 text-emerald-300" />
+              Verified Hospital Network • Atomic Slot Locking
+            </div>
+            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Find &amp; Book Trusted Specialists Across Leading Hospitals
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-sky-100 sm:text-base">
+              Search verified doctors across partner hospitals, compare consultation fees, and lock
+              your 30-minute clinic slot with strict zero-double-booking protection.
+            </p>
           </div>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Book Specialist Doctor Appointments Across Top Hospitals
-          </h1>
-          <p className="mt-3 text-sm text-teal-50 sm:text-base">
-            Filter doctors by hospital or specialty, view live 30-minute consultation slots, and
-            lock your visit instantly.
-          </p>
+
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 lg:shrink-0">
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
+              <Building2 className="h-4 w-4 text-sky-200" />
+              <div className="mt-1.5 font-display text-xl font-bold">{hospitals.length || 3}</div>
+              <div className="text-[11px] font-medium text-sky-200">Hospitals</div>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
+              <Users className="h-4 w-4 text-sky-200" />
+              <div className="mt-1.5 font-display text-xl font-bold">10+</div>
+              <div className="text-[11px] font-medium text-sky-200">Specialists</div>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
+              <CalendarClock className="h-4 w-4 text-emerald-300" />
+              <div className="mt-1.5 font-display text-xl font-bold">30m</div>
+              <div className="text-[11px] font-medium text-sky-200">Live Slots</div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -99,18 +121,18 @@ export default function Home() {
           <div className="md:col-span-5">
             <label
               htmlFor="hospital-filter"
-              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600"
+              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500"
             >
-              <Building2 className="h-3.5 w-3.5 text-teal-600" />
-              Hospital
+              <Building2 className="h-3.5 w-3.5 text-[#0066CC]" />
+              Select Hospital
             </label>
             <select
               id="hospital-filter"
               value={selectedHospital}
               onChange={(e) => setSelectedHospital(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="w-full rounded-xl border border-slate-300 bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#0066CC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0066CC]/20"
             >
-              <option value="all">All Hospitals</option>
+              <option value="all">All Partner Hospitals</option>
               {hospitals.map((hospital) => (
                 <option key={hospital._id} value={hospital._id}>
                   {hospital.name} ({hospital.location})
@@ -122,10 +144,10 @@ export default function Home() {
           <div className="md:col-span-7">
             <label
               htmlFor="doctor-search"
-              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600"
+              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500"
             >
-              <Search className="h-3.5 w-3.5 text-teal-600" />
-              Search by Doctor Name
+              <Search className="h-3.5 w-3.5 text-[#0066CC]" />
+              Search Doctor by Name
             </label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -134,16 +156,16 @@ export default function Home() {
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search e.g. Dr. Arvind, Priya..."
-                className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                placeholder="Search e.g. Dr. Arvind, Ananya, Siddharth..."
+                className="w-full rounded-xl border border-slate-300 bg-[#F8FAFC] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0066CC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0066CC]/20"
               />
             </div>
           </div>
         </div>
 
-        <div>
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Specialization
+        <div className="border-t border-slate-100 pt-4">
+          <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Filter by Medical Specialty
           </div>
           <div className="flex flex-wrap gap-2">
             {SPECIALIZATIONS.map((spec) => {
@@ -153,10 +175,10 @@ export default function Home() {
                   key={spec}
                   type="button"
                   onClick={() => setSelectedSpecialization(spec)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     active
-                      ? 'bg-teal-600 text-white shadow-sm'
-                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      ? 'bg-[#0066CC] text-white shadow-sm'
+                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#0066CC]/40 hover:bg-[#EFF6FF] hover:text-[#0066CC]'
                   }`}
                 >
                   {spec}
@@ -169,23 +191,25 @@ export default function Home() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">
-            {loading ? 'Searching doctors...' : `${doctors.length} Doctor${doctors.length === 1 ? '' : 's'} Available`}
+          <h2 className="font-display text-lg font-bold text-[#0B2545]">
+            {loading
+              ? 'Finding specialists...'
+              : `${doctors.length} Verified Doctor${doctors.length === 1 ? '' : 's'} Available`}
           </h2>
           {(selectedHospital !== 'all' || selectedSpecialization !== 'All' || searchInput) && (
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
+              className="text-xs font-semibold text-[#0066CC] hover:text-[#0052A3] hover:underline"
             >
-              Reset filters
+              Clear all filters
             </button>
           )}
         </div>
 
         {loading && (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-16 text-slate-500">
-            <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#0066CC]" />
             <p className="mt-3 text-sm font-medium">Loading specialists...</p>
           </div>
         )}
@@ -212,11 +236,11 @@ export default function Home() {
 
         {!loading && !error && doctors.length === 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-[#0F172A]">
               No doctors match your selected filters.
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Try clearing the hospital, specialization, or search filter.
+              Try clearing the hospital, specialty, or search filter.
             </p>
           </div>
         )}
